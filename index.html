@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>台股篩選池｜漲幅排行彙整 V2.5</title>
+<title>台股篩選池｜001A 反彈漲幅排行彙整 V2.6</title>
 <style>
   :root {
     --bg: #f4f6f9; --card: #ffffff; --border: #e2e8f0; --text: #1e293b;
@@ -65,7 +65,7 @@
 <header>
   <div class="header-inner">
     <div>
-      <h1>台股篩選池｜001A 反彈漲幅排行彙整 <span class="ver-badge">V2.5</span></h1>
+      <h1>台股篩選池｜001A 反彈漲幅排行彙整 <span class="ver-badge">V2.6</span></h1>
       <p class="sub" id="subtitle"></p>
     </div>
     <div class="header-actions">
@@ -91,7 +91,7 @@
     <div class="tabs" id="aTabs">
       <button class="tab-btn active" data-tab="a1" onclick="switchATab('a1')">1. 漲跌幅排行前 50</button>
       <button class="tab-btn" data-tab="a2" onclick="switchATab('a2')">2. 主力買超金額前 50</button>
-      <button class="tab-btn" data-tab="a4" onclick="switchATab('a4')">3. 細產業｜平均周EM10距離</button>
+      <button class="tab-btn" data-tab="a4" onclick="switchATab('a4')">3. 細產業(≥3檔)｜平均周EM10距離</button>
       <button class="tab-btn" data-tab="a6" onclick="switchATab('a6')">4. 細產業(≥3檔)｜平均漲跌幅</button>
     </div>
     <div id="aContent"></div>
@@ -205,17 +205,16 @@ function renderA() {
     const metricLabel = isA6 ? '平均漲跌幅' : '平均周EM10距離';
     const groups = {};
     rows.forEach(r => { const k = r['細產業']||'未分類'; (groups[k]=groups[k]||[]).push(r); });
-    let list = Object.entries(groups)
+    // a4 (第3項) 與 a6 (第4項) 皆先篩選細產業檔數 >= 3 檔，再依對應指標平均由高而低排序
+    const list = Object.entries(groups)
       .map(([name,items]) => ({
         name,
         items: items.sort((a,b) => b[metric] - a[metric]),
         avg: items.reduce((s,x) => s + Number(x[metric]||0), 0) / items.length
-      }));
-    if (isA6) {
-      list = list.filter(g => g.items.length >= 3);
-    }
-    list.sort((a,b) => b.avg - a.avg);
-    if (isA6 && !list.length) {
+      }))
+      .filter(g => g.items.length >= 3)
+      .sort((a,b) => b.avg - a.avg);
+    if (!list.length) {
       el.innerHTML = '<div style="padding:28px;text-align:center;color:#64748b;">目前沒有檔數大於等於 3 檔的細產業</div>';
       return;
     }
