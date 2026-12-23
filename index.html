@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>台股篩選池｜001A 反彈漲幅排行彙整 V2.6</title>
+<title>台股篩選池｜001A 反彈漲幅排行彙整 V2.7</title>
 <style>
   :root {
     --bg: #f4f6f9; --card: #ffffff; --border: #e2e8f0; --text: #1e293b;
@@ -65,7 +65,7 @@
 <header>
   <div class="header-inner">
     <div>
-      <h1>台股篩選池｜001A 反彈漲幅排行彙整 <span class="ver-badge">V2.6</span></h1>
+      <h1>台股篩選池｜001A 反彈漲幅排行彙整 <span class="ver-badge">V2.7</span></h1>
       <p class="sub" id="subtitle"></p>
     </div>
     <div class="header-actions">
@@ -93,6 +93,7 @@
       <button class="tab-btn" data-tab="a2" onclick="switchATab('a2')">2. 主力買超金額前 50</button>
       <button class="tab-btn" data-tab="a4" onclick="switchATab('a4')">3. 細產業(≥3檔)｜平均周EM10距離</button>
       <button class="tab-btn" data-tab="a6" onclick="switchATab('a6')">4. 細產業(≥3檔)｜平均漲跌幅</button>
+      <button class="tab-btn" data-tab="a7" onclick="switchATab('a7')">5. 細產業(≥3檔)｜平均漲幅%</button>
     </div>
     <div id="aContent"></div>
   </div>
@@ -201,11 +202,14 @@ function renderA() {
     el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>排名</th><th class="sortable" onclick="toggleSortA('代碼')">股號${sortIcon(aSort,'代碼')}</th><th class="sortable" onclick="toggleSortA('商品')">股名${sortIcon(aSort,'商品')}</th><th class="num sortable" onclick="toggleSortA('成交')">成交價${sortIcon(aSort,'成交')}</th><th class="num sortable" onclick="toggleSortA('漲幅%')">漲幅%${sortIcon(aSort,'漲幅%')}</th><th class="num sortable" onclick="toggleSortA('漲跌幅')">漲跌幅${sortIcon(aSort,'漲跌幅')}</th><th class="num sortable" onclick="toggleSortA('主力買超金額')">主力買超金額${sortIcon(aSort,'主力買超金額')}</th><th class="num sortable" onclick="toggleSortA('投信買超金額')">投信買超金額${sortIcon(aSort,'投信買超金額')}</th><th class="num sortable" onclick="toggleSortA('外資買超金額')">外資買超金額${sortIcon(aSort,'外資買超金額')}</th><th class="num sortable" onclick="toggleSortA('周EM10距離')">周EM10距離${sortIcon(aSort,'周EM10距離')}</th><th>細產業</th></tr></thead><tbody>${top50.map((r,i)=>`<tr><td>${i+1}</td><td>${r['代碼']}</td><td><strong>${r['商品']}</strong></td><td class="num">${fmtNum(r['成交'])}</td><td class="num ${clsVal(r['漲幅%'])}">${fmtNum(r['漲幅%'])}%</td><td class="num ${clsVal(r['漲跌幅'])}">${fmtNum(r['漲跌幅'],1)}</td><td class="num ${clsVal(r['主力買超金額'])}">${fmtInt(r['主力買超金額'])}</td><td class="num ${clsVal(r['投信買超金額'])}">${fmtInt(r['投信買超金額'])}</td><td class="num ${clsVal(r['外資買超金額'])}">${fmtInt(r['外資買超金額'])}</td><td class="num ${clsVal(r['周EM10距離'])}">${fmtNum(r['周EM10距離'])}</td><td>${r['細產業']}</td></tr>`).join('')}</tbody></table></div>`;
   } else {
     const isA6 = currentATab==='a6';
-    const metric = isA6 ? '漲跌幅' : '周EM10距離';
-    const metricLabel = isA6 ? '平均漲跌幅' : '平均周EM10距離';
+    const isA7 = currentATab==='a7';
+    const metric = isA7 ? '漲幅%' : (isA6 ? '漲跌幅' : '周EM10距離');
+    const metricLabel = isA7 ? '今日平均漲幅%' : (isA6 ? '平均漲跌幅' : '平均周EM10距離');
+    const suffix = isA7 ? '%' : '';
+    const dec = isA6 ? 1 : 2;
     const groups = {};
     rows.forEach(r => { const k = r['細產業']||'未分類'; (groups[k]=groups[k]||[]).push(r); });
-    // a4 (第3項) 與 a6 (第4項) 皆先篩選細產業檔數 >= 3 檔，再依對應指標平均由高而低排序
+    // a4 (第3項)、a6 (第4項)、a7 (第5項) 皆先篩選細產業檔數 >= 3 檔，再依對應指標平均由高而低排序
     const list = Object.entries(groups)
       .map(([name,items]) => ({
         name,
@@ -218,7 +222,7 @@ function renderA() {
       el.innerHTML = '<div style="padding:28px;text-align:center;color:#64748b;">目前沒有檔數大於等於 3 檔的細產業</div>';
       return;
     }
-    el.innerHTML = `<div style="max-height:600px;overflow-y:auto;">${list.map((g,i)=>`<div class="industry-group"><div class="industry-header"><div class="industry-title">${i+1}. ${g.name} <span class="badge">${g.items.length} 檔</span></div><div>${metricLabel}：<strong class="${clsVal(g.avg)}">${fmtNum(g.avg)}</strong></div></div><div class="stock-chips">${g.items.map(r=>`<span class="stock-chip"><strong>${r['代碼'].replace('.TW','').replace('.TWO','')} ${r['商品']}</strong><span class="${clsVal(r[metric])}">${fmtNum(r[metric],isA6?1:2)}</span></span>`).join('')}</div></div>`).join('')}</div>`;
+    el.innerHTML = `<div style="max-height:600px;overflow-y:auto;">${list.map((g,i)=>`<div class="industry-group"><div class="industry-header"><div class="industry-title">${i+1}. ${g.name} <span class="badge">${g.items.length} 檔</span></div><div>${metricLabel}：<strong class="${clsVal(g.avg)}">${fmtNum(g.avg)}${suffix}</strong></div></div><div class="stock-chips">${g.items.map(r=>`<span class="stock-chip"><strong>${r['代碼'].replace('.TW','').replace('.TWO','')} ${r['商品']}</strong><span class="${clsVal(r[metric])}">${fmtNum(r[metric],dec)}${suffix}</span></span>`).join('')}</div></div>`).join('')}</div>`;
   }
 }
 
