@@ -208,14 +208,14 @@
     <div class="fly-item p3"><img class="fly-avatar c3" src="豬3.jpg" alt="豬3"></div>
     <div class="fly-item p2"><img class="fly-avatar c2" src="豬2.jpg" alt="豬2"></div>
     <div class="fly-item"><img class="fly-avatar" src="豬1.jpg" alt="豬1"></div>
-    <span class="fly-caption">💨 站在風口上，豬仔與恐龍都會飛 🚀</span>
+    <span class="fly-caption">💨 站在風口上，豬仔都會飛 🚀</span>
   </div>
 </div>
 
 <header>
   <div class="header-inner">
     <div>
-      <h1>台股篩選池｜001A 反彈漲幅排行彙整 <span class="ver-badge">V4.3</span></h1>
+      <h1>台股篩選池｜漲幅排行彙整 <span class="ver-badge">V4.3</span></h1>
       <p class="sub" id="subtitle"></p>
     </div>
     <div class="header-actions">
@@ -227,7 +227,7 @@
 <div class="container">
   <div class="kpi-grid" id="kpiGrid"></div>
 
-  <!-- 近 50 日加權指數 & 櫃買指數 日 K 線圖 -->
+  <!-- 加權指數 & 櫃買指數 日 K 線圖 -->
   <div class="chart-grid" id="indexCharts"></div>
 
   <div class="section-card">
@@ -252,9 +252,9 @@
       <button class="tab-btn" data-tab="r5_60" onclick="switchTrTab('r5_60')">2. 近5日紅K率 ≥ 60%</button>
       <button class="tab-btn" data-tab="r10_80" onclick="switchTrTab('r10_80')">3. 近10日紅K率 ≥ 80%</button>
       <button class="tab-btn" data-tab="r10_60" onclick="switchTrTab('r10_60')">4. 近10日紅K率 ≥ 60%</button>
-      <button class="tab-btn" data-tab="t10_20" onclick="switchTrTab('t10_20')">5. 近10日趨勢向上＋漲幅 ≥ 20%</button>
-      <button class="tab-btn" data-tab="t20_30" onclick="switchTrTab('t20_30')">6. 近20日趨勢向上＋漲幅 ≥ 30%</button>
-      <button class="tab-btn" data-tab="trust_new" onclick="switchTrTab('trust_new')">7. 投信突襲｜近2日買超 &gt; 300萬</button>
+      <button class="tab-btn" data-tab="t10_20" onclick="switchTrTab('t10_20')">5. 近10日趨勢向上</button>
+      <button class="tab-btn" data-tab="t20_30" onclick="switchTrTab('t20_30')">6. 近20日趨勢向上</button>
+      <button class="tab-btn" data-tab="trust_new" onclick="switchTrTab('trust_new')">7. 投信突襲</button>
     </div>
     <div id="trContent"></div>
   </div>
@@ -270,11 +270,11 @@
     </div>
     <div class="tabs" id="maTabs">
       <button class="tab-btn active" data-tab="ma5" onclick="switchMATab('ma5')">1. 站上 5 日線</button>
-      <button class="tab-btn" data-tab="ma10" onclick="switchMATab('ma10')">2. 站上 10 日線</button>
-      <button class="tab-btn" data-tab="ma20" onclick="switchMATab('ma20')">3. 站上 20 日線</button>
-      <button class="tab-btn" data-tab="ma50" onclick="switchMATab('ma50')">4. 站上 50 日線</button>
-      <button class="tab-btn" data-tab="p5_ma10" onclick="switchMATab('p5_ma10')">5. 近5日轉強｜站上10日線</button>
-      <button class="tab-btn" data-tab="p5_ma20" onclick="switchMATab('p5_ma20')">6. 近5日轉強｜站上月線</button>
+      <button class="tab-btn" data-tab="ma10" onclick="switchMATab('ma10')">2.  10日線上</button>
+      <button class="tab-btn" data-tab="ma20" onclick="switchMATab('ma20')">3.  月線上</button>
+      <button class="tab-btn" data-tab="ma50" onclick="switchMATab('ma50')">4.  季線上</button>
+      <button class="tab-btn" data-tab="p5_ma10" onclick="switchMATab('p5_ma10')">5. 近5日轉強｜10日線上</button>
+      <button class="tab-btn" data-tab="p5_ma20" onclick="switchMATab('p5_ma20')">6. 近5日轉強｜月線上</button>
     </div>
     <div id="maContent"></div>
   </div>
@@ -291,9 +291,9 @@
     <div class="tabs" id="aTabs">
       <button class="tab-btn active" data-tab="a1" onclick="switchATab('a1')">1. 漲跌幅排行前 50</button>
       <button class="tab-btn" data-tab="a2" onclick="switchATab('a2')">2. 主力買超金額前 50</button>
-      <button class="tab-btn" data-tab="a4" onclick="switchATab('a4')">3. 細產業(≥3檔)｜平均周EM10距離</button>
-      <button class="tab-btn" data-tab="a6" onclick="switchATab('a6')">4. 細產業(≥3檔)｜平均漲跌幅</button>
-      <button class="tab-btn" data-tab="a7" onclick="switchATab('a7')">5. 細產業(≥3檔)｜平均漲幅%</button>
+      <button class="tab-btn" data-tab="a4" onclick="switchATab('a4')">3. 細產業(≥3檔)｜周EM10距離</button>
+      <button class="tab-btn" data-tab="a6" onclick="switchATab('a6')">4. 細產業(≥3檔)｜均漲跌幅</button>
+      <button class="tab-btn" data-tab="a7" onclick="switchATab('a7')">5. 細產業(≥3檔)｜均漲幅%</button>
     </div>
     <div id="aContent"></div>
   </div>
@@ -316,10 +316,10 @@
     </div>
     <div id="bContent"></div>
   </div>
-  <p class="footer-note">本報表由 Python 自動掃描 C:\漲幅日報 並向證交所 BFI82U API、櫃買中心 TPEx 與 Yahoo Finance 取得資料後生成。點擊任意個股即可檢視近 50 日日 K 線。以上僅為數據篩選彙整，不構成投資建議。</p>
+  <p class="footer-note">以上僅為數據篩選彙整，不構成投資建議。</p>
 </div>
 
-<!-- 個股近 50 日 K 線彈出視窗 -->
+<!-- 個股K線彈出視窗 -->
 <div class="modal-backdrop" id="kModal" onclick="if(event.target===this) closeStockModal()">
   <div class="modal-box">
     <div class="modal-head">
@@ -332,7 +332,7 @@
     </div>
     <div class="modal-body">
       <div class="modal-legend-bar">
-        <span id="kModalSub">近 50 日日 K 線（滑鼠移至 K 棒可查看開高低收）</span>
+        <span id="kModalSub">近50日K線（滑鼠移至 K 棒可查看開高低收）</span>
         <div class="ma-legend">
           <span><i class="ma-dot" style="background:#ef4444"></i>MA5</span>
           <span><i class="ma-dot" style="background:#f59e0b"></i>MA10</span>
