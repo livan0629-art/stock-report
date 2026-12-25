@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>台股篩選池｜001A 反彈漲幅排行彙整 V3.7</title>
+<title>台股篩選池｜001A 反彈漲幅排行彙整 V3.6</title>
 <style>
   :root {
     --bg: #f4f6f9; --card: #ffffff; --border: #e2e8f0; --text: #1e293b;
@@ -12,92 +12,8 @@
     --shadow: 0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; overflow-x: hidden; }
-
-  /* 風口起飛動畫軌道 */
-  .wind-stage {
-    position: relative;
-    height: 76px;
-    background: linear-gradient(90deg, #0b1120 0%, #172554 50%, #0b1120 100%);
-    overflow: hidden;
-    border-bottom: 1px solid rgba(255,255,255,0.12);
-    pointer-events: none;
-  }
-  .wind-lines {
-    position: absolute;
-    inset: 0;
-    background-image: repeating-linear-gradient(
-      90deg,
-      rgba(255,255,255,0) 0px,
-      rgba(255,255,255,0) 60px,
-      rgba(147,197,253,0.16) 60px,
-      rgba(147,197,253,0.16) 110px
-    );
-    background-size: 220px 2px;
-    background-repeat: repeat;
-    animation: windFlow 1.2s linear infinite;
-    opacity: 0.5;
-  }
-  .fly-squad {
-    position: absolute;
-    top: 8px;
-    left: -280px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    animation: flyAcross 14s linear infinite;
-  }
-  .fly-item {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    animation: bobFloat 1.6s ease-in-out infinite;
-  }
-  .fly-item.dino { animation-delay: -0.6s; }
-  .fly-avatar {
-    width: 58px;
-    height: 58px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 2.5px solid #f472b6;
-    box-shadow: -8px 2px 14px rgba(244,114,182,0.55), 0 0 10px rgba(255,255,255,0.35);
-    background: #fff;
-  }
-  .fly-video {
-    width: 96px;
-    height: 58px;
-    border-radius: 14px;
-    object-fit: cover;
-    border: 2.5px solid #4ade80;
-    box-shadow: -8px 2px 14px rgba(74,222,128,0.5), 0 0 10px rgba(255,255,255,0.35);
-    background: #000;
-  }
-  .fly-caption {
-    color: #fef08a;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    text-shadow: 0 1px 6px rgba(0,0,0,0.8);
-    background: rgba(15,23,42,0.55);
-    padding: 4px 10px;
-    border-radius: 999px;
-    border: 1px solid rgba(254,240,138,0.45);
-    white-space: nowrap;
-  }
-  @keyframes flyAcross {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(calc(100vw + 340px)); }
-  }
-  @keyframes bobFloat {
-    0%, 100% { transform: translateY(0) rotate(-3deg); }
-    50% { transform: translateY(-7px) rotate(3deg); }
-  }
-  @keyframes windFlow {
-    0% { background-position: 0 0; }
-    100% { background-position: -220px 0; }
-  }
-
-  header { background: #0f172a; color: #fff; padding: 14px 24px 18px; border-bottom: 3px solid var(--primary); }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: #0f172a; color: #fff; padding: 18px 24px; border-bottom: 3px solid var(--primary); }
   .header-inner { max-width: 1360px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
   header h1 { margin: 0; font-size: 21px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .ver-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #2563eb; color: #fff; }
@@ -177,25 +93,10 @@
 </style>
 </head>
 <body>
-
-<!-- 站在風口上的豬仔與恐龍起飛軌道 -->
-<div class="wind-stage" aria-hidden="true">
-  <div class="wind-lines"></div>
-  <div class="fly-squad">
-    <div class="fly-item dino">
-      <video class="fly-video" src="video_1.mp4" autoplay loop muted playsinline></video>
-    </div>
-    <div class="fly-item">
-      <img class="fly-avatar" src="豬.jpg" alt="飛天豬">
-    </div>
-    <span class="fly-caption">💨 站在風口上，豬仔與恐龍都會飛 🚀</span>
-  </div>
-</div>
-
 <header>
   <div class="header-inner">
     <div>
-      <h1>台股篩選池｜001A 反彈漲幅排行彙整 <span class="ver-badge">V3.7</span></h1>
+      <h1>台股篩選池｜001A 反彈漲幅排行彙整 <span class="ver-badge">V3.6</span></h1>
       <p class="sub" id="subtitle"></p>
     </div>
     <div class="header-actions">
