@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>台股篩選池｜001A 反彈漲幅排行彙整 V4.8</title>
+<title>台股篩選池｜001A 反彈漲幅排行彙整 V4.9</title>
 <style>
   :root {
     --bg: #f4f6f9; --card: #ffffff; --border: #e2e8f0; --text: #1e293b;
@@ -215,7 +215,7 @@
 <header>
   <div class="header-inner">
     <div>
-      <h1>台股篩選池｜001A 反彈漲幅排行彙整 <span class="ver-badge">V2.0</span></h1>
+      <h1>台股篩選池｜漲幅排行彙整 <span class="ver-badge">V2.0</span></h1>
       <p class="sub" id="subtitle"></p>
     </div>
     <div class="header-actions">
@@ -317,10 +317,10 @@
     <div id="bContent"></div>
   </div>
 
-  <!-- E區：月營收&殖利率彙整 -->
+  <!-- E區：月營收彙整&殖利率彙整 -->
   <div class="section-card">
     <div class="section-head">
-      <h2>E區｜月營收與殖利率 CSV 彙整 <span class="badge" id="eCountBadge"></span></h2>
+      <h2>E區｜月營收與殖利率彙整 <span class="badge" id="eCountBadge"></span></h2>
       <div class="head-tools">
         <input type="text" class="search-input" id="eSearch" placeholder="搜尋股號、股名或細產業…" oninput="renderE()">
         <button class="btn btn-light" onclick="exportECsv()">⬇ 匯出 Excel (CSV)</button>
@@ -328,12 +328,12 @@
     </div>
     <div class="tabs" id="eTabs">
       <button class="tab-btn active" data-tab="summary" onclick="switchETab('summary')">1. 月營收彙整</button>
-      <button class="tab-btn" data-tab="yield" onclick="switchETab('yield')">2. 殖利率蛛網</button>
+      <button class="tab-btn" data-tab="yield" onclick="switchETab('yield')">2. 殖利率蛛網彙整</button>
     </div>
     <div id="eContent"></div>
   </div>
 
-  <p class="footer-note">本報表為數據篩選彙整，不構成投資建議。</p>
+  <p class="footer-note">本報表僅為數據篩選彙整，不構成投資建議。</p>
 </div>
 
 <!-- 個股近 50 日 K 線彈出視窗 -->
