@@ -141,6 +141,9 @@
   .section-head h2 { margin: 0; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .head-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); }
+  .badge-warn { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+  .badge-ok { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+  .badge-score { background: #1d4ed8; color: #fff; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
   .tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 20px; border-bottom: 1px solid var(--border); background: #fff; }
   .tab-btn { padding: 7px 13px; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
   .tab-btn:hover { border-color: #94a3b8; background: #f8fafc; }
@@ -238,6 +241,23 @@
     <div id="instContent"></div>
   </div>
 
+  <!-- F區：綜合評分精選股 -->
+  <div class="section-card" style="border: 2px solid #bfdbfe;">
+    <div class="section-head" style="background: #eff6ff;">
+      <h2>⭐ F區｜綜合評分精選股（技術＋籌碼＋基本面） <span class="badge" id="fDateBadge"></span></h2>
+      <div class="head-tools">
+        <input type="text" class="search-input" id="fSearch" placeholder="搜尋股號、股名或細產業…" oninput="renderF()">
+        <button class="btn btn-light" onclick="exportFCsv()">⬇ 匯出 Excel (CSV)</button>
+      </div>
+    </div>
+    <div class="tabs" id="fTabs">
+      <button class="tab-btn active" data-tab="top" onclick="switchFTab('top')">1. 綜合精選 Top 30</button>
+      <button class="tab-btn" data-tab="attack" onclick="switchFTab('attack')">2. 強勢攻擊股（站上月線＋法人買＋營收正）</button>
+      <button class="tab-btn" data-tab="defense" onclick="switchFTab('defense')">3. 低檔防禦股（殖利率 ≥ 4%＋法人買）</button>
+    </div>
+    <div id="fContent"></div>
+  </div>
+
   <!-- A區：紅 K 勝率、波段趨勢與投信突襲 -->
   <div class="section-card">
     <div class="section-head">
@@ -269,12 +289,12 @@
       </div>
     </div>
     <div class="tabs" id="maTabs">
-      <button class="tab-btn active" data-tab="ma5" onclick="switchMATab('ma5')">1. 5日線上</button>
-      <button class="tab-btn" data-tab="ma10" onclick="switchMATab('ma10')">2. 10日線上</button>
-      <button class="tab-btn" data-tab="ma20" onclick="switchMATab('ma20')">3. 月線上</button>
-      <button class="tab-btn" data-tab="ma50" onclick="switchMATab('ma50')">4. 季線上</button>
-      <button class="tab-btn" data-tab="p5_ma10" onclick="switchMATab('p5_ma10')">5. 近5強10日線上</button>
-      <button class="tab-btn" data-tab="p5_ma20" onclick="switchMATab('p5_ma20')">6. 近5強月線上</button>
+      <button class="tab-btn active" data-tab="ma5" onclick="switchMATab('ma5')">1.5日線上</button>
+      <button class="tab-btn" data-tab="ma10" onclick="switchMATab('ma10')">2.10日線上</button>
+      <button class="tab-btn" data-tab="ma20" onclick="switchMATab('ma20')">3.月線上</button>
+      <button class="tab-btn" data-tab="ma50" onclick="switchMATab('ma50')">4.季線上</button>
+      <button class="tab-btn" data-tab="p5_ma10" onclick="switchMATab('p5_ma10')">5. 近5日強10日線上</button>
+      <button class="tab-btn" data-tab="p5_ma20" onclick="switchMATab('p5_ma20')">6. 近5日強月線上</button>
     </div>
     <div id="maContent"></div>
   </div>
@@ -291,9 +311,9 @@
     <div class="tabs" id="aTabs">
       <button class="tab-btn active" data-tab="a1" onclick="switchATab('a1')">1. 漲跌幅排行前 50</button>
       <button class="tab-btn" data-tab="a2" onclick="switchATab('a2')">2. 主力買超金額前 50</button>
-      <button class="tab-btn" data-tab="a4" onclick="switchATab('a4')">3. 細產業周EM10距離</button>
-      <button class="tab-btn" data-tab="a6" onclick="switchATab('a6')">4. 細產業漲跌幅</button>
-      <button class="tab-btn" data-tab="a7" onclick="switchATab('a7')">5. 細產業漲幅%</button>
+      <button class="tab-btn" data-tab="a4" onclick="switchATab('a4')">3. 細產業(≥3檔)｜周EM10距離</button>
+      <button class="tab-btn" data-tab="a6" onclick="switchATab('a6')">4. 細產業(≥3檔)｜漲跌幅</button>
+      <button class="tab-btn" data-tab="a7" onclick="switchATab('a7')">5. 細產業(≥3檔)｜漲幅%</button>
     </div>
     <div id="aContent"></div>
   </div>
@@ -317,10 +337,10 @@
     <div id="bContent"></div>
   </div>
 
-  <!-- E區：月營收 CSV 彙整 & 殖利率 CSV 彙整 -->
+  <!-- E區：月營收 彙整 & 殖利率  彙整 -->
   <div class="section-card">
     <div class="section-head">
-      <h2>E區｜月營收與殖利率 CSV 彙整 <span class="badge" id="eCountBadge"></span></h2>
+      <h2>E區｜月營收與殖利率彙整 <span class="badge" id="eCountBadge"></span></h2>
       <div class="head-tools">
         <input type="text" class="search-input" id="eSearch" placeholder="搜尋股號、股名或細產業…" oninput="renderE()">
         <button class="btn btn-light" onclick="exportECsv()">⬇ 匯出 Excel (CSV)</button>
@@ -373,7 +393,8 @@ const stockCharts = {"1477.TW": {"code": "1477.TW", "name": "聚陽", "symbol": 
 const revData = {"summary": [{"代碼": "1215", "商品": "卜蜂", "細產業": "肉品加工", "收盤價": 107.5, "漲幅%": -0.92, "月增率": 0.12, "累計年增": 5.88, "殖利率": 6.5, "主力買超金額": 5446.0, "投信買超金額": -20102.0, "外資買超金額": 32912.0, "最新營收月": "2026-11"}, {"代碼": "1304", "商品": "台聚", "細產業": "PE", "收盤價": 9.66, "漲幅%": 0.63, "月增率": 2.42, "累計年增": 0.88, "殖利率": 1.6, "主力買超金額": -571.0, "投信買超金額": 0.0, "外資買超金額": 175.0, "最新營收月": "2026-11"}, {"代碼": "1409", "商品": "新纖", "細產業": "聚酯粒", "收盤價": 21.0, "漲幅%": 0.72, "月增率": 14.09, "累計年增": 13.91, "殖利率": 4.3, "主力買超金額": -4744.0, "投信買超金額": 7410.0, "外資買超金額": -1453.0, "最新營收月": "2026-11"}, {"代碼": "1444", "商品": "力麗", "細產業": "聚酯加工絲", "收盤價": 6.12, "漲幅%": 0.0, "月增率": 11.28, "累計年增": 10.82, "殖利率": 0.0, "主力買超金額": 876.0, "投信買超金額": 0.0, "外資買超金額": 2.0, "最新營收月": "2026-11"}, {"代碼": "2002", "商品": "中鋼", "細產業": "冷軋鋼捲", "收盤價": 17.3, "漲幅%": 0.87, "月增率": 0.07, "累計年增": 10.0, "殖利率": 0.9, "主力買超金額": 9433.0, "投信買超金額": 7916.0, "外資買超金額": -23070.0, "最新營收月": "2026-11"}, {"代碼": "2006", "商品": "東和鋼鐵", "細產業": "鋼筋", "收盤價": 89.0, "漲幅%": -1.0, "月增率": 1.46, "累計年增": 7.47, "殖利率": 4.8, "主力買超金額": 9008.0, "投信買超金額": 43043.0, "外資買超金額": 2101.0, "最新營收月": "2026-11"}, {"代碼": "2014", "商品": "中鴻", "細產業": "熱軋鋼捲", "收盤價": 12.6, "漲幅%": 0.0, "月增率": 5.55, "累計年增": 3.75, "殖利率": 0.0, "主力買超金額": -1573.0, "投信買超金額": 18.0, "外資買超金額": 107.0, "最新營收月": "2026-11"}, {"代碼": "2023", "商品": "燁輝", "細產業": "鍍鋅鋼捲", "收盤價": 14.5, "漲幅%": 3.94, "月增率": 22.33, "累計年增": 0.0, "殖利率": 0.0, "主力買超金額": 1852.0, "投信買超金額": 22.0, "外資買超金額": -1114.0, "最新營收月": "2026-11"}, {"代碼": "2049", "商品": "上銀", "細產業": "滑軌", "收盤價": 398.0, "漲幅%": 3.51, "月增率": 1.82, "累計年增": 25.89, "殖利率": 0.5, "主力買超金額": 248984.0, "投信買超金額": 316377.0, "外資買超金額": -63875.0, "最新營收月": "2026-11"}, {"代碼": "2316", "商品": "楠梓電", "細產業": "印刷電路板", "收盤價": 154.0, "漲幅%": -2.22, "月增率": 15.09, "累計年增": 39.89, "殖利率": 1.3, "主力買超金額": 48437.0, "投信買超金額": 212178.0, "外資買超金額": -140280.0, "最新營收月": "2026-11"}, {"代碼": "2388", "商品": "威盛", "細產業": "CPU", "收盤價": 50.5, "漲幅%": 5.65, "月增率": 18.72, "累計年增": 25.68, "殖利率": 0.1, "主力買超金額": -2968.0, "投信買超金額": 6507.0, "外資買超金額": -13148.0, "最新營收月": "2026-11"}, {"代碼": "2395", "商品": "研華", "細產業": "工業電腦", "收盤價": 838.0, "漲幅%": 3.97, "月增率": 3.16, "累計年增": 57.14, "殖利率": 1.4, "主力買超金額": 261084.0, "投信買超金額": 659167.0, "外資買超金額": -348671.0, "最新營收月": "2026-11"}, {"代碼": "2453", "商品": "凌群", "細產業": "系統整合", "收盤價": 62.2, "漲幅%": 3.32, "月增率": 4.55, "累計年增": 9.14, "殖利率": 4.7, "主力買超金額": 8887.0, "投信買超金額": 0.0, "外資買超金額": 16167.0, "最新營收月": "2026-11"}, {"代碼": "2464", "商品": "盟立", "細產業": "半導體製程設備", "收盤價": 201.0, "漲幅%": 4.15, "月增率": 6.59, "累計年增": 48.85, "殖利率": 0.2, "主力買超金額": 114437.0, "投信買超金額": 81416.0, "外資買超金額": 5177.0, "最新營收月": "2026-11"}, {"代碼": "2472", "商品": "立隆電", "細產業": "鋁質電解電容", "收盤價": 139.0, "漲幅%": 5.7, "月增率": 1.16, "累計年增": 30.21, "殖利率": 2.7, "主力買超金額": 12150.0, "投信買超金額": -12346.0, "外資買超金額": 28009.0, "最新營收月": "2026-11"}, {"代碼": "2474", "商品": "可成", "細產業": "鎂鋁合金", "收盤價": 200.5, "漲幅%": 0.0, "月增率": 26.96, "累計年增": -28.11, "殖利率": 5.1, "主力買超金額": 52603.0, "投信買超金額": -67569.0, "外資買超金額": 15900.0, "最新營收月": "2026-11"}, {"代碼": "2486", "商品": "一詮", "細產業": "導線架", "收盤價": 124.0, "漲幅%": 5.53, "月增率": 0.42, "累計年增": 39.19, "殖利率": 0.4, "主力買超金額": 1773.0, "投信買超金額": 13.0, "外資買超金額": 18805.0, "最新營收月": "2026-11"}, {"代碼": "2605", "商品": "新興", "細產業": "散裝航運", "收盤價": 31.95, "漲幅%": 0.16, "月增率": 8.92, "累計年增": 52.27, "殖利率": 3.1, "主力買超金額": 5799.0, "投信買超金額": -2786.0, "外資買超金額": -6627.0, "最新營收月": "2026-11"}, {"代碼": "2607", "商品": "榮運", "細產業": "物流業", "收盤價": 56.1, "漲幅%": 2.75, "月增率": 3.06, "累計年增": 28.35, "殖利率": 5.0, "主力買超金額": 4152.0, "投信買超金額": 41319.0, "外資買超金額": -33780.0, "最新營收月": "2026-11"}, {"代碼": "2634", "商品": "漢翔", "細產業": "飛機零件／製造", "收盤價": 56.0, "漲幅%": 2.0, "月增率": 26.39, "累計年增": 9.83, "殖利率": 1.4, "主力買超金額": 23721.0, "投信買超金額": -4342.0, "外資買超金額": 11506.0, "最新營收月": "2026-11"}, {"代碼": "3023", "商品": "信邦", "細產業": "連接線材", "收盤價": 323.5, "漲幅%": 4.69, "月增率": 1.86, "累計年增": 18.53, "殖利率": 3.2, "主力買超金額": 50016.0, "投信買超金額": 28741.0, "外資買超金額": 134480.0, "最新營收月": "2026-11"}, {"代碼": "3025", "商品": "星通", "細產業": "電信設備", "收盤價": 57.1, "漲幅%": 6.73, "月增率": 66.14, "累計年增": 0.59, "殖利率": 6.0, "主力買超金額": -1318.0, "投信買超金額": 0.0, "外資買超金額": -1643.0, "最新營收月": "2026-11"}, {"代碼": "3105", "商品": "穩懋", "細產業": "砷化鎵相關", "收盤價": 577.0, "漲幅%": 9.9, "月增率": 2.33, "累計年增": 32.24, "殖利率": 0.4, "主力買超金額": 1059502.0, "投信買超金額": 1490729.0, "外資買超金額": -508225.0, "最新營收月": "2026-11"}, {"代碼": "3443", "商品": "創意", "細產業": "ASIC", "收盤價": 6625.0, "漲幅%": 9.96, "月增率": 1.99, "累計年增": 107.98, "殖利率": 0.3, "主力買超金額": 640053.0, "投信買超金額": 1276911.0, "外資買超金額": 472055.0, "最新營收月": "2026-11"}, {"代碼": "3563", "商品": "牧德", "細產業": "PCB相關設備", "收盤價": 579.0, "漲幅%": 8.63, "月增率": 0.51, "累計年增": 28.67, "殖利率": 2.4, "主力買超金額": 19236.0, "投信買超金額": -9313.0, "外資買超金額": 34536.0, "最新營收月": "2026-11"}, {"代碼": "3581", "商品": "博磊", "細產業": "封測用設備", "收盤價": 74.8, "漲幅%": 8.41, "月增率": 60.59, "累計年增": 25.67, "殖利率": 0.9, "主力買超金額": -1347.0, "投信買超金額": 0.0, "外資買超金額": -425.0, "最新營收月": "2026-11"}, {"代碼": "3594", "商品": "磐儀", "細產業": "工業電腦", "收盤價": 51.3, "漲幅%": 8.8, "月增率": 24.49, "累計年增": 50.59, "殖利率": 0.8, "主力買超金額": -2438.0, "投信買超金額": 0.0, "外資買超金額": 2880.0, "最新營收月": "2026-11"}, {"代碼": "3661", "商品": "世芯-KY", "細產業": "ASIC", "收盤價": 3855.0, "漲幅%": 1.18, "月增率": 2.77, "累計年增": 97.82, "殖利率": 0.8, "主力買超金額": 1453581.0, "投信買超金額": 662588.0, "外資買超金額": 1215234.0, "最新營收月": "2026-11"}, {"代碼": "3693", "商品": "營邦", "細產業": "伺服器機殼", "收盤價": 496.5, "漲幅%": 9.97, "月增率": 3.76, "累計年增": 76.5, "殖利率": 1.8, "主力買超金額": -380.0, "投信買超金額": 6842.0, "外資買超金額": -13208.0, "最新營收月": "2026-11"}, {"代碼": "3711", "商品": "日月光投控", "細產業": "IC封裝", "收盤價": 520.0, "漲幅%": 4.42, "月增率": 7.24, "累計年增": 35.12, "殖利率": 1.3, "主力買超金額": 50537.0, "投信買超金額": -40504.0, "外資買超金額": -6954.0, "最新營收月": "2026-11"}, {"代碼": "3715", "商品": "定穎投控", "細產業": "印刷電路板", "收盤價": 154.5, "漲幅%": 3.69, "月增率": 6.28, "累計年增": 65.44, "殖利率": 0.7, "主力買超金額": 232537.0, "投信買超金額": 78.0, "外資買超金額": 7860.0, "最新營收月": "2026-11"}, {"代碼": "4153", "商品": "鈺緯", "細產業": "LCD顯示器", "收盤價": 37.0, "漲幅%": 1.51, "月增率": 19.65, "累計年增": 17.2, "殖利率": 5.5, "主力買超金額": -116.0, "投信買超金額": 0.0, "外資買超金額": 94.0, "最新營收月": "2026-11"}, {"代碼": "4174", "商品": "浩鼎", "細產業": "新藥研發", "收盤價": 171.5, "漲幅%": -2.56, "月增率": 274.64, "累計年增": -25.38, "殖利率": 0.0, "主力買超金額": 36296.0, "投信買超金額": 38725.0, "外資買超金額": -5206.0, "最新營收月": "2026-11"}, {"代碼": "4744", "商品": "皇將", "細產業": "醫療保健設備／裝置", "收盤價": 34.55, "漲幅%": 2.52, "月增率": 48.52, "累計年增": -6.08, "殖利率": 3.0, "主力買超金額": 1692.0, "投信買超金額": 0.0, "外資買超金額": 702.0, "最新營收月": "2026-11"}, {"代碼": "4747", "商品": "強生*", "細產業": "西藥製劑", "收盤價": 19.2, "漲幅%": 1.59, "月增率": 5.54, "累計年增": 5.06, "殖利率": 2.8, "主力買超金額": -48.0, "投信買超金額": 0.0, "外資買超金額": -239.0, "最新營收月": "2026-11"}, {"代碼": "5230", "商品": "雷笛克光學", "細產業": "LED照明產品", "收盤價": 25.25, "漲幅%": 3.06, "月增率": 5.92, "累計年增": 13.14, "殖利率": 2.0, "主力買超金額": -4226.0, "投信買超金額": 0.0, "外資買超金額": -4126.0, "最新營收月": "2026-11"}, {"代碼": "5309", "商品": "系統電", "細產業": "車用電子", "收盤價": 49.3, "漲幅%": 4.56, "月增率": 44.04, "累計年增": 20.92, "殖利率": 1.1, "主力買超金額": -831.0, "投信買超金額": -436.0, "外資買超金額": -2205.0, "最新營收月": "2026-11"}, {"代碼": "5340", "商品": "建榮", "細產業": "玻纖布", "收盤價": 62.5, "漲幅%": 4.87, "月增率": 6.43, "累計年增": 35.61, "殖利率": 1.0, "主力買超金額": -2410.0, "投信買超金額": 0.0, "外資買超金額": -1713.0, "最新營收月": "2026-11"}, {"代碼": "5469", "商品": "瀚宇博", "細產業": "印刷電路板", "收盤價": 70.1, "漲幅%": 0.86, "月增率": 3.98, "累計年增": 34.57, "殖利率": 3.6, "主力買超金額": 11154.0, "投信買超金額": -9861.0, "外資買超金額": 13406.0, "最新營收月": "2026-11"}, {"代碼": "5490", "商品": "同亨", "細產業": "POS機系統", "收盤價": 51.9, "漲幅%": 9.96, "月增率": 50.7, "累計年增": 16.86, "殖利率": 3.2, "主力買超金額": 7016.0, "投信買超金額": 0.0, "外資買超金額": 17888.0, "最新營收月": "2026-11"}, {"代碼": "5498", "商品": "凱崴", "細產業": "雷射鑽孔機、鑽頭", "收盤價": 35.75, "漲幅%": 5.77, "月增率": 0.64, "累計年增": 75.1, "殖利率": 0.7, "主力買超金額": 130.0, "投信買超金額": 0.0, "外資買超金額": 1964.0, "最新營收月": "2026-11"}, {"代碼": "6150", "商品": "撼訊", "細產業": "繪圖卡", "收盤價": 82.0, "漲幅%": 3.93, "月增率": 47.12, "累計年增": -9.99, "殖利率": 0.8, "主力買超金額": 8906.0, "投信買超金額": 0.0, "外資買超金額": 5982.0, "最新營收月": "2026-11"}, {"代碼": "6191", "商品": "精成科", "細產業": "印刷電路板", "收盤價": 74.6, "漲幅%": -0.13, "月增率": 4.85, "累計年增": 39.0, "殖利率": 3.5, "主力買超金額": 17884.0, "投信買超金額": -10328.0, "外資買超金額": 39492.0, "最新營收月": "2026-11"}, {"代碼": "6199", "商品": "天品", "細產業": "殯葬服務", "收盤價": 191.0, "漲幅%": 0.26, "月增率": 2.03, "累計年增": 319.05, "殖利率": 0.0, "主力買超金額": 5765.0, "投信買超金額": 0.0, "外資買超金額": 92684.0, "最新營收月": "2026-11"}, {"代碼": "6271", "商品": "同欣電", "細產業": "IC基板", "收盤價": 207.0, "漲幅%": 5.61, "月增率": 0.7, "累計年增": 11.85, "殖利率": 1.5, "主力買超金額": 23755.0, "投信買超金額": 74911.0, "外資買超金額": -86778.0, "最新營收月": "2026-11"}, {"代碼": "6279", "商品": "胡連", "細產業": "汽車端子", "收盤價": 102.5, "漲幅%": 3.22, "月增率": 4.12, "累計年增": 11.97, "殖利率": 5.5, "主力買超金額": 863.0, "投信買超金額": 4565.0, "外資買超金額": -3644.0, "最新營收月": "2026-11"}, {"代碼": "6425", "商品": "易發", "細產業": "面板設備", "收盤價": 74.5, "漲幅%": 4.34, "月增率": 67.34, "累計年增": 124.52, "殖利率": 1.4, "主力買超金額": 3039.0, "投信買超金額": 0.0, "外資買超金額": 4400.0, "最新營收月": "2026-11"}, {"代碼": "6446", "商品": "藥華藥", "細產業": "新藥研發", "收盤價": 1460.0, "漲幅%": 1.04, "月增率": 10.6, "累計年增": 87.52, "殖利率": 0.1, "主力買超金額": 506252.0, "投信買超金額": 419278.0, "外資買超金額": 359492.0, "最新營收月": "2026-11"}, {"代碼": "6456", "商品": "GIS-KY", "細產業": "觸控面板", "收盤價": 60.3, "漲幅%": 6.73, "月增率": 34.63, "累計年增": 18.96, "殖利率": 0.0, "主力買超金額": -1711.0, "投信買超金額": 0.0, "外資買超金額": 68.0, "最新營收月": "2026-11"}, {"代碼": "6706", "商品": "惠特", "細產業": "LED設備", "收盤價": 102.0, "漲幅%": 9.91, "月增率": 10.55, "累計年增": -10.29, "殖利率": 0.0, "主力買超金額": -2188.0, "投信買超金額": -15579.0, "外資買超金額": 10383.0, "最新營收月": "2026-11"}, {"代碼": "6834", "商品": "天二科技", "細產業": "晶片電阻", "收盤價": 97.5, "漲幅%": 6.56, "月增率": 4.94, "累計年增": 79.57, "殖利率": 0.4, "主力買超金額": 5840.0, "投信買超金額": -10.0, "外資買超金額": 17955.0, "最新營收月": "2026-11"}, {"代碼": "6933", "商品": "AMAX-KY", "細產業": "伺服器", "收盤價": 264.5, "漲幅%": 8.85, "月增率": 3.07, "累計年增": 85.19, "殖利率": 1.0, "主力買超金額": -2713.0, "投信買超金額": 0.0, "外資買超金額": 1163.0, "最新營收月": "2026-11"}, {"代碼": "9935", "商品": "慶豐富", "細產業": "窗簾", "收盤價": 22.25, "漲幅%": 1.37, "月增率": 3.23, "累計年增": 9.07, "殖利率": 5.5, "主力買超金額": 659.0, "投信買超金額": -34.0, "外資買超金額": 679.0, "最新營收月": "2026-11"}], "months": ["2026-11"], "file_cnt": 1, "year": "2026", "latest_ym": "2026-11"};
 const yieldData = {"rows": [{"代碼": "1215", "商品": "卜蜂", "收盤價": 107.5, "漲幅%": -0.92, "殖利率": 6.5, "EPS": 5.5, "漲跌幅": 8.6, "波動區間": 11.61, "距離低點": 8.76, "主力買超金額": 5446.0, "投信買超金額": -20102.0, "外資買超金額": 32912.0, "細產業": "肉品加工"}, {"代碼": "1229", "商品": "聯華", "收盤價": 43.0, "漲幅%": 0.47, "殖利率": 4.7, "EPS": 2.7, "漲跌幅": 7.9, "波動區間": 11.92, "距離低點": 11.92, "主力買超金額": 52071.0, "投信買超金額": 137305.0, "外資買超金額": -58168.0, "細產業": "麵粉"}, {"代碼": "2006", "商品": "東和鋼鐵", "收盤價": 89.0, "漲幅%": -1.0, "殖利率": 4.8, "EPS": 6.5, "漲跌幅": 10.9, "波動區間": 16.67, "距離低點": 13.24, "主力買超金額": 9008.0, "投信買超金額": 43043.0, "外資買超金額": 2101.0, "細產業": "鋼筋"}, {"代碼": "2397", "商品": "友通", "收盤價": 71.4, "漲幅%": 1.42, "殖利率": 3.4, "EPS": 3.3, "漲跌幅": 33.1, "波動區間": 28.27, "距離低點": 28.27, "主力買超金額": 6706.0, "投信買超金額": 6.0, "外資買超金額": 9920.0, "細產業": "工業電腦"}, {"代碼": "2453", "商品": "凌群", "收盤價": 62.2, "漲幅%": 3.32, "殖利率": 4.5, "EPS": 2.4, "漲跌幅": 4.5, "波動區間": 22.24, "距離低點": 14.62, "主力買超金額": 8887.0, "投信買超金額": 0.0, "外資買超金額": 16167.0, "細產業": "系統整合"}, {"代碼": "2474", "商品": "可成", "收盤價": 200.5, "漲幅%": 0.0, "殖利率": 5.1, "EPS": 7.6, "漲跌幅": 5.5, "波動區間": 15.22, "距離低點": 9.73, "主力買超金額": 52603.0, "投信買超金額": -67569.0, "外資買超金額": 15900.0, "細產業": "鎂鋁合金"}, {"代碼": "2501", "商品": "國建", "收盤價": 22.7, "漲幅%": -0.87, "殖利率": 5.3, "EPS": 2.9, "漲跌幅": 9.3, "波動區間": 14.47, "距離低點": 13.54, "主力買超金額": 8843.0, "投信買超金額": 40017.0, "外資買超金額": -26706.0, "細產業": "營建"}, {"代碼": "2504", "商品": "國產", "收盤價": 33.6, "漲幅%": 0.0, "殖利率": 7.7, "EPS": 2.2, "漲跌幅": 8.7, "波動區間": 15.11, "距離低點": 12.2, "主力買超金額": 11208.0, "投信買超金額": 7210.0, "外資買超金額": 11481.0, "細產業": "預拌混凝土"}, {"代碼": "2603", "商品": "長榮", "收盤價": 261.0, "漲幅%": 2.15, "殖利率": 6.1, "EPS": 32.8, "漲跌幅": 9.7, "波動區間": 25.68, "距離低點": 20.16, "主力買超金額": 185978.0, "投信買超金額": -897011.0, "外資買超金額": 1046393.0, "細產業": "貨櫃航運"}, {"代碼": "2618", "商品": "長榮航", "收盤價": 46.0, "漲幅%": 0.22, "殖利率": 4.3, "EPS": 3.5, "漲跌幅": 8.9, "波動區間": 20.12, "距離低點": 13.07, "主力買超金額": 37028.0, "投信買超金額": -1033446.0, "外資買超金額": 906979.0, "細產業": "空運"}, {"代碼": "3005", "商品": "神基", "收盤價": 127.0, "漲幅%": 2.83, "殖利率": 5.3, "EPS": 6.3, "漲跌幅": 28.1, "波動區間": 28.62, "距離低點": 26.88, "主力買超金額": 106527.0, "投信買超金額": 191740.0, "外資買超金額": -87113.0, "細產業": "強固電腦"}, {"代碼": "3227", "商品": "原相", "收盤價": 202.5, "漲幅%": -0.25, "殖利率": 4.9, "EPS": 9.8, "漲跌幅": 15.7, "波動區間": 19.29, "距離低點": 16.5, "主力買超金額": 43921.0, "投信買超金額": -6431.0, "外資買超金額": 68683.0, "細產業": "CMOS晶片"}, {"代碼": "3293", "商品": "鈊象", "收盤價": 818.0, "漲幅%": 2.89, "殖利率": 4.4, "EPS": 35.2, "漲跌幅": 3.4, "波動區間": 17.4, "距離低點": 12.83, "主力買超金額": 316875.0, "投信買超金額": -907543.0, "外資買超金額": 1182794.0, "細產業": "PC遊戲"}, {"代碼": "4105", "商品": "東洋", "收盤價": 91.3, "漲幅%": -0.65, "殖利率": 4.9, "EPS": 5.5, "漲跌幅": 16.0, "波動區間": 18.59, "距離低點": 18.5, "主力買超金額": 47584.0, "投信買超金額": -342.0, "外資買超金額": 41977.0, "細產業": "西藥製劑"}, {"代碼": "4106", "商品": "雃博", "收盤價": 26.65, "漲幅%": -0.56, "殖利率": 3.8, "EPS": 1.9, "漲跌幅": 12.4, "波動區間": 12.87, "距離低點": 12.87, "主力買超金額": 182.0, "投信買超金額": 0.0, "外資買超金額": -80.0, "細產業": "福祉輔助設備"}, {"代碼": "4153", "商品": "鈺緯", "收盤價": 37.0, "漲幅%": 1.51, "殖利率": 5.4, "EPS": 1.4, "漲跌幅": 19.1, "波動區間": 17.01, "距離低點": 17.01, "主力買超金額": -116.0, "投信買超金額": 0.0, "外資買超金額": 94.0, "細產業": "LCD顯示器"}, {"代碼": "4953", "商品": "緯致", "收盤價": 122.0, "漲幅%": 2.52, "殖利率": 4.2, "EPS": 8.2, "漲跌幅": 17.8, "波動區間": 26.62, "距離低點": 19.83, "主力買超金額": 2570.0, "投信買超金額": -181.0, "外資買超金額": 532.0, "細產業": "軟體業"}, {"代碼": "4961", "商品": "天鈺", "收盤價": 188.0, "漲幅%": 2.17, "殖利率": 4.1, "EPS": 9.1, "漲跌幅": 10.8, "波動區間": 22.47, "距離低點": 16.58, "主力買超金額": 27046.0, "投信買超金額": -4565.0, "外資買超金額": 48874.0, "細產業": "LCD驅動IC"}, {"代碼": "5521", "商品": "工信", "收盤價": 11.3, "漲幅%": 0.89, "殖利率": 1.3, "EPS": 0.8, "漲跌幅": 1.8, "波動區間": 15.06, "距離低點": 9.37, "主力買超金額": 3197.0, "投信買超金額": 0.0, "外資買超金額": -2647.0, "細產業": "基礎建設"}, {"代碼": "9935", "商品": "慶豐富", "收盤價": 22.25, "漲幅%": 1.37, "殖利率": 5.4, "EPS": 1.9, "漲跌幅": 12.6, "波動區間": 18.68, "距離低點": 18.68, "主力買超金額": 659.0, "投信買超金額": -34.0, "外資買超金額": 679.0, "細產業": "窗簾"}, {"代碼": "9939", "商品": "宏全", "收盤價": 134.0, "漲幅%": -1.11, "殖利率": 4.6, "EPS": 9.8, "漲跌幅": 14.3, "波動區間": 21.8, "距離低點": 16.61, "主力買超金額": 42028.0, "投信買超金額": 33167.0, "外資買超金額": 24041.0, "細產業": "寶特瓶"}], "file_cnt": 1, "latest_file": "001A_殖利率選股.csv"};
 let currentDate = "2026-12-29";
-let currentTrTab = 'r5_80', currentMATab = 'ma5', currentATab = 'a1', currentBTab = 'b1', currentETab = 'summary';
+let currentFTab = 'top', currentTrTab = 'r5_80', currentMATab = 'ma5', currentATab = 'a1', currentBTab = 'b1', currentETab = 'summary';
+let fSort = { key: 'score', dir: 'desc' };
 let trSort = { key: 'red5_pct', dir: 'desc' };
 let maSort = { key: '漲跌幅', dir: 'desc' };
 let aSort = { key: '漲跌幅', dir: 'desc' };
@@ -387,6 +408,7 @@ function fmtDiff(v, d=2) { if (v==null||isNaN(v)) return '-'; const n = Number(v
 function clsVal(v) { return v > 0 ? 'up' : v < 0 ? 'down' : ''; }
 function getRows() { return historyMap[currentDate] || []; }
 function escAttr(s) { return String(s||'').replace(/'/g, "\\'"); }
+function pureCodeOf(c) { return String(c||'').replace('.TW','').replace('.TWO','').trim(); }
 
 function renderDateSelect() {
   const dates = Object.keys(historyMap).sort().reverse();
@@ -418,6 +440,7 @@ function renderKPI() {
     : `<div class="kpi-card"><div class="kpi-label">櫃買指數收盤</div><div class="kpi-value">-</div><div class="kpi-note">暫無資料</div></div>`;
 
   document.getElementById('subtitle').textContent = `資料日期：${currentDate}｜策略：001A_反彈漲幅排行｜資料夾累計：${dates.length} 日｜點擊任意個股可看近 50 日 K 線`;
+  document.getElementById('fDateBadge').textContent = currentDate;
   document.getElementById('trDateBadge').textContent = currentDate;
   document.getElementById('maDateBadge').textContent = currentDate;
   document.getElementById('aDateBadge').textContent = currentDate;
@@ -516,7 +539,7 @@ function buildKChartSVG(info, maSpecs) {
 
 function openStockModal(code, name) {
   const info = stockCharts[code];
-  const pureCode = String(code).replace('.TW', '').replace('.TWO', '');
+  const pureCode = pureCodeOf(code);
   const isOTC = String(code).includes('.TWO') || (info && String(info.symbol).includes('.TWO'));
   const ySym = info && info.symbol ? info.symbol : (pureCode + (isOTC ? '.TWO' : '.TW'));
 
@@ -623,6 +646,12 @@ function renderInst() {
   </tbody></table></div>`;
 }
 
+function switchFTab(t) {
+  currentFTab = t;
+  fSort = { key: 'score', dir: 'desc' };
+  document.querySelectorAll('#fTabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  renderF();
+}
 function switchTrTab(t) {
   currentTrTab = t;
   if (t==='r5_80'||t==='r5_60') trSort = { key: 'red5_pct', dir: 'desc' };
@@ -659,6 +688,7 @@ function switchETab(t) {
   document.querySelectorAll('#eTabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
   renderE();
 }
+function toggleSortF(k) { fSort = fSort.key===k ? {key:k,dir:fSort.dir==='desc'?'asc':'desc'} : {key:k,dir:'desc'}; renderF(); }
 function toggleSortTr(k) { trSort = trSort.key===k ? {key:k,dir:trSort.dir==='desc'?'asc':'desc'} : {key:k,dir:'desc'}; renderTrend(); }
 function toggleSortMA(k) { maSort = maSort.key===k ? {key:k,dir:maSort.dir==='desc'?'asc':'desc'} : {key:k,dir:'desc'}; renderMA(); }
 function toggleSortA(k) { aSort = aSort.key===k ? {key:k,dir:aSort.dir==='desc'?'asc':'desc'} : {key:k,dir:'desc'}; renderA(); }
@@ -666,6 +696,106 @@ function toggleSortB(k) { bSort = bSort.key===k ? {key:k,dir:bSort.dir==='desc'?
 function toggleSortE(k) { eSort = eSort.key===k ? {key:k,dir:eSort.dir==='desc'?'asc':'desc'} : {key:k,dir:'desc'}; renderE(); }
 function sortIcon(s,k) { return s.key!==k ? ' <span style="opacity:.3">⇅</span>' : (s.dir==='desc'?' ▼':' ▲'); }
 function applySort(arr, s) { const m = s.dir==='desc'?-1:1; return [...arr].sort((a,b)=> (typeof a[s.key]==='number'||typeof b[s.key]==='number') ? ((Number(a[s.key])||-999999)-(Number(b[s.key])||-999999))*m : String(a[s.key]||'').localeCompare(String(b[s.key]||''),'zh-Hant')*m); }
+
+/* ===== F區：綜合評分精選股 ===== */
+function getFScoredAll() {
+  const revMap = {};
+  (revData.summary || []).forEach(r => { revMap[pureCodeOf(r['代碼'])] = r; });
+  const yldMap = {};
+  (yieldData.rows || []).forEach(r => { yldMap[pureCodeOf(r['代碼'])] = r; });
+
+  return getRows().map(r => {
+    const pc = pureCodeOf(r['代碼']);
+    const rv = revMap[pc] || {};
+    const yl = yldMap[pc] || {};
+
+    const price = Number(r['成交']) || 0;
+    const ma10 = r.ma10;
+    const ma20 = r.ma20;
+    const aboveMA10 = (ma10 != null && !isNaN(ma10) && price > Number(ma10));
+    const aboveMA20 = (ma20 != null && !isNaN(ma20) && price > Number(ma20));
+    const mainBuy = Number(r['主力買超金額']) || 0;
+    const trustBuy = Number(r['投信買超金額']) || 0;
+    const foreignBuy = Number(r['外資買超金額']) || 0;
+    const cumYoY = rv['累計年增'] != null ? Number(rv['累計年增']) : null;
+    const yld = yl['殖利率'] != null ? Number(yl['殖利率']) : (rv['殖利率'] != null ? Number(rv['殖利率']) : null);
+    const em10Dist = Number(r['周EM10距離']) || 0;
+
+    let score = 0;
+    const tags = [];
+    if (aboveMA20) { score += 2; tags.push('站月線'); }
+    if (aboveMA10) { score += 1; tags.push('站10日'); }
+    if (mainBuy > 0) { score += 2; tags.push('主力買'); }
+    if (trustBuy > 0) { score += 2; tags.push('投信買'); }
+    if (cumYoY != null && cumYoY > 0) { score += 2; tags.push('營收增'); }
+    if (yld != null && yld >= 4) { score += 1; tags.push('高殖利'); }
+
+    const riskText = em10Dist >= 30 ? '⚠ 過熱勿追' : (em10Dist > 0 ? '正常' : '弱勢');
+    return {
+      ...r,
+      score,
+      tagsText: tags.join('、') || '-',
+      cumYoY,
+      yld,
+      aboveMA20,
+      riskText,
+      isAttack: aboveMA20 && (mainBuy > 0 || trustBuy > 0) && (cumYoY != null && cumYoY > 0),
+      isDefense: (yld != null && yld >= 4) && (mainBuy > 0 || trustBuy > 0),
+    };
+  });
+}
+
+function getFMatched() {
+  const kw = document.getElementById('fSearch').value.trim().toLowerCase();
+  let list = getFScoredAll().filter(r => !kw || r['代碼'].toLowerCase().includes(kw) || r['商品'].toLowerCase().includes(kw) || (r['細產業']||'').toLowerCase().includes(kw));
+  if (currentFTab === 'attack') list = list.filter(r => r.isAttack);
+  else if (currentFTab === 'defense') list = list.filter(r => r.isDefense);
+  else list = applySort(list, { key: 'score', dir: 'desc' }).slice(0, 30);
+  return applySort(list, fSort);
+}
+
+function renderF() {
+  const matched = getFMatched(), el = document.getElementById('fContent');
+  let hintText = '滿分10分：站月線(+2)、站10日(+1)、主力買(+2)、投信買(+2)、累計年增>0(+2)、殖利率≥4%(+1)';
+  if (currentFTab === 'attack') hintText = '條件：站上月線(MA20) ＋ 主力或投信買超 ＋ 累計年增 > 0%';
+  else if (currentFTab === 'defense') hintText = '條件：殖利率 ≥ 4% ＋ 主力或投信買超（下檔防禦）';
+
+  const countBar = `<div class="count-bar"><span>本頁精選：共 ${matched.length} 檔</span><span class="sub-hint">${hintText}</span></div>`;
+  if (!matched.length) {
+    el.innerHTML = countBar + '<div style="padding:28px;text-align:center;color:#64748b;">目前無符合此篩選條件的個股</div>';
+    return;
+  }
+
+  el.innerHTML = countBar + `<div class="table-wrap"><table><thead><tr>
+    <th class="num sortable" onclick="toggleSortF('score')">評分${sortIcon(fSort,'score')}</th>
+    <th class="sortable" onclick="toggleSortF('代碼')">股號${sortIcon(fSort,'代碼')}</th>
+    <th class="sortable" onclick="toggleSortF('商品')">股名${sortIcon(fSort,'商品')}</th>
+    <th class="num sortable" onclick="toggleSortF('成交')">收盤價${sortIcon(fSort,'成交')}</th>
+    <th class="num sortable" onclick="toggleSortF('漲幅%')">漲幅%${sortIcon(fSort,'漲幅%')}</th>
+    <th class="num sortable" onclick="toggleSortF('主力買超金額')">主力買超${sortIcon(fSort,'主力買超金額')}</th>
+    <th class="num sortable" onclick="toggleSortF('投信買超金額')">投信買超${sortIcon(fSort,'投信買超金額')}</th>
+    <th class="num sortable" onclick="toggleSortF('外資買超金額')">外資買超${sortIcon(fSort,'外資買超金額')}</th>
+    <th class="num sortable" onclick="toggleSortF('cumYoY')">累計年增%${sortIcon(fSort,'cumYoY')}</th>
+    <th class="num sortable" onclick="toggleSortF('yld')">殖利率%${sortIcon(fSort,'yld')}</th>
+    <th>風險提示</th>
+    <th>亮點標籤</th>
+    <th class="sortable" onclick="toggleSortF('細產業')">細產業${sortIcon(fSort,'細產業')}</th>
+  </tr></thead><tbody>${matched.map(r=>`<tr>
+    <td class="num"><span class="badge-score">${r.score} 分</span></td>
+    <td><span class="stock-link" onclick="openStockModal('${escAttr(r['代碼'])}','${escAttr(r['商品'])}')">${r['代碼']}</span></td>
+    <td><span class="stock-link" onclick="openStockModal('${escAttr(r['代碼'])}','${escAttr(r['商品'])}')">${r['商品']}</span></td>
+    <td class="num"><strong>${fmtNum(r['成交'])}</strong></td>
+    <td class="num ${clsVal(r['漲幅%'])}">${fmtDiff(r['漲幅%'])}%</td>
+    <td class="num ${clsVal(r['主力買超金額'])}">${fmtInt(r['主力買超金額'])}</td>
+    <td class="num ${clsVal(r['投信買超金額'])}">${fmtInt(r['投信買超金額'])}</td>
+    <td class="num ${clsVal(r['外資買超金額'])}">${fmtInt(r['外資買超金額'])}</td>
+    <td class="num ${clsVal(r.cumYoY)}">${r.cumYoY!=null ? fmtDiff(r.cumYoY)+'%' : '-'}</td>
+    <td class="num">${r.yld!=null ? fmtNum(r.yld)+'%' : '-'}</td>
+    <td><span class="badge ${r.riskText.includes('過熱') ? 'badge-warn' : (r.riskText==='正常' ? 'badge-ok' : '')}">${r.riskText}</span></td>
+    <td style="font-size:12px;color:#334155;">${r.tagsText}</td>
+    <td>${r['細產業']||''}</td>
+  </tr>`).join('')}</tbody></table></div>`;
+}
 
 function getTrendMatched() {
   const kw = document.getElementById('trSearch').value.trim().toLowerCase();
@@ -829,7 +959,7 @@ function renderA() {
       el.innerHTML = countBar + '<div style="padding:28px;text-align:center;color:#64748b;">目前沒有檔數大於等於 3 檔的細產業</div>';
       return;
     }
-    el.innerHTML = countBar + `<div style="max-height:600px;overflow-y:auto;">${list.map((g,i)=>`<div class="industry-group"><div class="industry-header"><div class="industry-title">${i+1}. ${g.name} <span class="badge">${g.items.length} 檔</span></div><div>${metricLabel}：<strong class="${clsVal(g.avg)}">${fmtNum(g.avg)}${suffix}</strong></div></div><div class="stock-chips">${g.items.map(r=>`<span class="stock-chip" onclick="openStockModal('${escAttr(r['代碼'])}','${escAttr(r['商品'])}')" title="點擊查看 K 線圖"><strong>${r['代碼'].replace('.TW','').replace('.TWO','')} ${r['商品']}</strong><span class="${clsVal(r[metric])}">${fmtNum(r[metric],dec)}${suffix}</span></span>`).join('')}</div></div>`).join('')}</div>`;
+    el.innerHTML = countBar + `<div style="max-height:600px;overflow-y:auto;">${list.map((g,i)=>`<div class="industry-group"><div class="industry-header"><div class="industry-title">${i+1}. ${g.name} <span class="badge">${g.items.length} 檔</span></div><div>${metricLabel}：<strong class="${clsVal(g.avg)}">${fmtNum(g.avg)}${suffix}</strong></div></div><div class="stock-chips">${g.items.map(r=>`<span class="stock-chip" onclick="openStockModal('${escAttr(r['代碼'])}','${escAttr(r['商品'])}')" title="點擊查看 K 線圖"><strong>${pureCodeOf(r['代碼'])} ${r['商品']}</strong><span class="${clsVal(r[metric])}">${fmtNum(r[metric],dec)}${suffix}</span></span>`).join('')}</div></div>`).join('')}</div>`;
   }
 }
 
@@ -945,6 +1075,11 @@ function downloadCSV(fn, headers, rows) {
   const csv = [headers.join(','), ...rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(','))].join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'})); a.download = fn; a.click(); showToast('已匯出 '+fn);
 }
+function exportFCsv() {
+  const h = ['score','代碼','商品','成交','漲幅%','主力買超金額','投信買超金額','外資買超金額','cumYoY','yld','riskText','tagsText','細產業'];
+  const labels = ['評分','股號','股名','收盤價','漲幅%','主力買超金額','投信買超金額','外資買超金額','累計年增%','殖利率%','風險提示','亮點標籤','細產業'];
+  downloadCSV(`F區_綜合精選_${currentFTab}_${currentDate}.csv`, labels, getFMatched().map(r=>h.map(k=>r[k])));
+}
 function exportTrendCsv() {
   let mainKey = 'red5_pct', mainLabel = '5日紅K率%';
   if (currentTrTab==='r10_80'||currentTrTab==='r10_60') { mainKey='red10_pct'; mainLabel='10日紅K率%'; }
@@ -982,7 +1117,7 @@ function exportECsv() {
   }
 }
 function exportBackup() { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify({historyMap,instMap,revData,yieldData},null,2)],{type:'application/json'})); a.download=`台股篩選池_歷史備份_${currentDate}.json`; a.click(); showToast('已匯出 JSON 備份'); }
-function renderAll() { renderDateSelect(); renderKPI(); renderIndexCharts(); renderInst(); renderTrend(); renderMA(); renderA(); renderB(); renderE(); }
+function renderAll() { renderDateSelect(); renderKPI(); renderIndexCharts(); renderInst(); renderF(); renderTrend(); renderMA(); renderA(); renderB(); renderE(); }
 renderAll();
 </script>
 </body>
