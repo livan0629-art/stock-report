@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>奮發向上｜漲幅排行彙整 V2.0</title>
+<title>奮發向上｜漲幅排行彙整</title>
 <style>
   :root {
     --bg: #f4f6f9; --card: #ffffff; --border: #e2e8f0; --text: #1e293b;
@@ -11,10 +11,44 @@
     --up: #dc2626; --down: #16a34a; --radius: 12px;
     --shadow: 0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04);
   }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; overflow-x: hidden; }
+  /* 夜間模式配色變數與覆蓋 */
+  body.dark-mode {
+    --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f1f5f9;
+    --muted: #94a3b8; --primary: #3b82f6; --primary-soft: rgba(59,130,246,0.18);
+    --up: #f87171; --down: #4ade80;
+    --shadow: 0 2px 8px rgba(0,0,0,0.35);
+  }
+  body.dark-mode .section-head,
+  body.dark-mode .chart-head,
+  body.dark-mode .modal-head { background: #162032 !important; }
+  body.dark-mode .tabs { background: #1e293b; }
+  body.dark-mode .tab-btn,
+  body.dark-mode .btn-light,
+  body.dark-mode .search-input,
+  body.dark-mode .modal-close { background: #0f172a; color: #f1f5f9; border-color: #334155; }
+  body.dark-mode .tab-btn:hover,
+  body.dark-mode .btn-light:hover { background: #334155; }
+  body.dark-mode .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  body.dark-mode .count-bar { background: rgba(37,99,235,0.18); border-color: #1e40af; color: #93c5fd; }
+  body.dark-mode .count-bar .sub-hint { color: #cbd5e1; }
+  body.dark-mode thead th { background: #0f172a; color: #e2e8f0; border-bottom-color: #334155; }
+  body.dark-mode tbody td { border-bottom-color: #293548; }
+  body.dark-mode tbody tr:hover { background: #263449; }
+  body.dark-mode tbody tr.total-row { background: #0f172a; border-top-color: #475569; }
+  body.dark-mode tbody tr.sub-row td:first-child { color: #94a3b8; }
+  body.dark-mode .stock-chip { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+  body.dark-mode .stock-chip:hover { background: rgba(59,130,246,0.22); border-color: #3b82f6; }
+  body.dark-mode .modal-box { background: #1e293b; color: #f1f5f9; }
+  body.dark-mode .streak-buy { background: rgba(220,38,38,0.2); color: #f87171; border-color: rgba(248,113,113,0.4); }
+  body.dark-mode .streak-sell { background: rgba(22,163,74,0.2); color: #4ade80; border-color: rgba(74,222,128,0.4); }
+  body.dark-mode .streak-flat { background: #334155; color: #cbd5e1; border-color: #475569; }
+  body.dark-mode .badge-warn { background: rgba(220,38,38,0.2); color: #f87171; border-color: rgba(248,113,113,0.4); }
+  body.dark-mode .badge-ok { background: rgba(22,163,74,0.2); color: #4ade80; border-color: rgba(74,222,128,0.4); }
 
-  /* 風口起飛動畫軌道 */
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; overflow-x: hidden; transition: background 0.2s, color 0.2s; }
+
+  /* 風口起飛動畫軌道（放大一倍版） */
   .wind-stage {
     position: relative;
     height: 136px;
@@ -45,7 +79,7 @@
     display: flex;
     align-items: center;
     gap: 18px;
-    animation: flyAcross 24s linear infinite;
+    animation: flyAcross 28s linear infinite;
   }
   .fly-item {
     position: relative;
@@ -92,7 +126,7 @@
     letter-spacing: 0.5px;
     text-shadow: 0 1px 6px rgba(0,0,0,0.8);
     background: rgba(15,23,42,0.55);
-    padding: 4px 10px;
+    padding: 6px 14px;
     border-radius: 999px;
     border: 1px solid rgba(254,240,138,0.45);
     white-space: nowrap;
@@ -218,11 +252,12 @@
 <header>
   <div class="header-inner">
     <div>
-      <h1>奮發向上|漲幅排行彙整 <span class="ver-badge">V2.0</span></h1>
+      <h1>奮發向上｜漲幅排行彙整 <span class="ver-badge">V2.0</span></h1>
       <p class="sub" id="subtitle"></p>
     </div>
     <div class="header-actions">
       <select class="date-select" id="dateSelect" onchange="onDateChange(this.value)"></select>
+      <button class="btn" id="themeToggleBtn" onclick="toggleTheme()">🌙 夜間模式</button>
       <button class="btn" onclick="exportBackup()">⬇ 匯出 JSON 備份</button>
     </div>
   </div>
@@ -274,7 +309,7 @@
       <button class="tab-btn" data-tab="r10_60" onclick="switchTrTab('r10_60')">4. 近10日紅K率 ≥ 60%</button>
       <button class="tab-btn" data-tab="t10_20" onclick="switchTrTab('t10_20')">5. 近10日趨勢向上</button>
       <button class="tab-btn" data-tab="t20_30" onclick="switchTrTab('t20_30')">6. 近20日趨勢向上</button>
-      <button class="tab-btn" data-tab="trust_new" onclick="switchTrTab('trust_new')">7. 投信突襲</button>
+      <button class="tab-btn" data-tab="trust_new" onclick="switchTrTab('trust_new')">7. 投信突襲｜近2日買超 &gt; 300萬</button>
     </div>
     <div id="trContent"></div>
   </div>
@@ -293,8 +328,8 @@
       <button class="tab-btn" data-tab="ma10" onclick="switchMATab('ma10')">2.10日線上</button>
       <button class="tab-btn" data-tab="ma20" onclick="switchMATab('ma20')">3.月線上</button>
       <button class="tab-btn" data-tab="ma50" onclick="switchMATab('ma50')">4.季線上</button>
-      <button class="tab-btn" data-tab="p5_ma10" onclick="switchMATab('p5_ma10')">5. 近5日強10日線上</button>
-      <button class="tab-btn" data-tab="p5_ma20" onclick="switchMATab('p5_ma20')">6. 近5日強月線上</button>
+      <button class="tab-btn" data-tab="p5_ma10" onclick="switchMATab('p5_ma10')">5. 近5日強｜10日線上</button>
+      <button class="tab-btn" data-tab="p5_ma20" onclick="switchMATab('p5_ma20')">6. 近5日強｜月線上</button>
     </div>
     <div id="maContent"></div>
   </div>
@@ -337,10 +372,10 @@
     <div id="bContent"></div>
   </div>
 
-  <!-- E區：月營收 彙整 & 殖利率  彙整 -->
+  <!-- E區：月營收 CSV 彙整 & 殖利率 CSV 彙整 -->
   <div class="section-card">
     <div class="section-head">
-      <h2>E區｜月營收與殖利率彙整 <span class="badge" id="eCountBadge"></span></h2>
+      <h2>E區｜月營收與殖利率 CSV 彙整 <span class="badge" id="eCountBadge"></span></h2>
       <div class="head-tools">
         <input type="text" class="search-input" id="eSearch" placeholder="搜尋股號、股名或細產業…" oninput="renderE()">
         <button class="btn btn-light" onclick="exportECsv()">⬇ 匯出 Excel (CSV)</button>
@@ -400,6 +435,24 @@ let maSort = { key: '漲跌幅', dir: 'desc' };
 let aSort = { key: '漲跌幅', dir: 'desc' };
 let bSort = { key: '周EM10距離', dir: 'desc' };
 let eSort = { key: '累計年增', dir: 'desc' };
+
+function applyTheme(mode) {
+  const isDark = mode === 'dark';
+  document.body.classList.toggle('dark-mode', isDark);
+  const btn = document.getElementById('themeToggleBtn');
+  if (btn) btn.textContent = isDark ? '☀️ 日間模式' : '🌙 夜間模式';
+}
+function toggleTheme() {
+  const isDark = document.body.classList.contains('dark-mode');
+  const next = isDark ? 'light' : 'dark';
+  applyTheme(next);
+  try { localStorage.setItem('stock_report_theme', next); } catch (e) {}
+}
+(function initTheme() {
+  let saved = 'light';
+  try { saved = localStorage.getItem('stock_report_theme') || 'light'; } catch (e) {}
+  applyTheme(saved);
+})();
 
 function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); }
 function fmtNum(v, d=2) { return (v==null||isNaN(v)) ? '-' : Number(v).toLocaleString('zh-TW', {minimumFractionDigits:d, maximumFractionDigits:d}); }
